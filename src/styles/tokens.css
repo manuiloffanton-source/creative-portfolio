@@ -1,0 +1,46 @@
+:root {
+  /* Strictly Achromatic Luxury Interface Palette */
+  --color-black: #000000;
+  --color-carbon: #111113;
+  --color-carbon-elevated: #17171a;
+  --color-silver: #bfc1c7;
+  --color-muted: #777780;
+  --color-white: #f5f5f5;
+
+  /* Hairline Architectural Rules */
+  --rule-subtle: rgba(245, 245, 245, 0.12);
+  --rule-medium: rgba(245, 245, 245, 0.24);
+  --rule-strong: rgba(245, 245, 245, 0.48);
+
+  /* Editorial Typography */
+  --font-editorial: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-display: 'Sofia Sans Extra Condensed', 'Arial Narrow', Impact, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Spacing */
+  --gutter: clamp(20px, 3.6vw, 56px);
+  --header-height: clamp(64px, 7vh, 84px);
+  --max-content: 1440px;
+
+  /* Safe Areas */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Z-index Hierarchy (Header always stays above mobile menu so CLOSE is never occluded) */
+  --z-canvas: 1;
+  --z-interlude: 6;
+  --z-mask: 8;
+  --z-hero-ui: 12;
+  --z-works: 20;
+  --z-rail: 30;
+  --z-mobile-menu: 35;
+  --z-header: 40;
+  --z-drawer: 80;
+  --z-cursor: 95;
+}
