@@ -28,8 +28,8 @@ export function IridescentOrb({
   const coreMeshRef = useRef<THREE.Mesh>(null);
   const smoothScroll = useRef(0);
 
-  const segments = isMobile ? 64 : 128;
-  const baseRadius = isMobile ? 0.95 : 1.05;
+  const segments = isMobile ? 64 : 96;
+  const baseRadius = isMobile ? 0.96 : 1.07;
   const baseY = isMobile ? 0.14 : 0.24;
 
   const coreGeo = useMemo(

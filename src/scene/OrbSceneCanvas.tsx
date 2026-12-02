@@ -47,12 +47,12 @@ export default function OrbSceneCanvas({
   active,
   onReady,
 }: OrbSceneCanvasProps) {
-  const [dpr, setDpr] = useState<[number, number]>(isMobile ? [1, 1.5] : [1, 2]);
+  const [dpr, setDpr] = useState<[number, number]>(isMobile ? [1, 1.35] : [1, 1.5]);
   const [degraded, setDegraded] = useState(false);
   const [contextLost, setContextLost] = useState(false);
 
   useEffect(() => {
-    setDpr(isMobile ? [1, 1.5] : [1, 2]);
+    setDpr(isMobile ? [1, 1.35] : [1, 1.5]);
   }, [isMobile]);
 
   if (contextLost) {
@@ -89,11 +89,11 @@ export default function OrbSceneCanvas({
         <PerformanceMonitor
           onDecline={() => {
             setDegraded(true);
-            setDpr([1, 1.25]);
+            setDpr([1, 1.1]);
           }}
           onIncline={() => {
             setDegraded(false);
-            setDpr(isMobile ? [1, 1.5] : [1, 2]);
+            setDpr(isMobile ? [1, 1.35] : [1, 1.5]);
           }}
         />
         <RenderLifecycleController active={active} />

@@ -20,9 +20,8 @@ export function WetStoneFloor({
   const floorGroupRef = useRef<THREE.Group>(null);
 
   const textureSize = isMobile || degraded ? 384 : 512;
-  // Crisp high-res reflection (1024 desktop / 512 mobile) with fast 4-noise orb shader = 60 FPS
-  const reflectorResolution = degraded ? 384 : isMobile ? 512 : 1024;
-  const floorY = -0.95;
+  const reflectorResolution = degraded ? 256 : isMobile ? 512 : 768;
+  const floorY = -0.92;
 
   const textures = useMemo(() => createWetBasaltTextures(textureSize), [textureSize]);
 
@@ -33,7 +32,7 @@ export function WetStoneFloor({
         fragmentShader: causticFragmentShader,
         uniforms: {
           uTime: { value: 0 },
-          uOpacity: { value: 0.55 },
+          uOpacity: { value: 0.72 },
           uModeWeights: { value: new THREE.Vector3(1, 0, 0) },
         },
         transparent: true,
@@ -58,7 +57,7 @@ export function WetStoneFloor({
     if (!reducedMotion) {
       causticMat.uniforms.uTime.value += delta;
     }
-    causticMat.uniforms.uOpacity.value = 0.55 * fade;
+    causticMat.uniforms.uOpacity.value = 0.72 * fade;
     causticMat.uniforms.uModeWeights.value.set(
       sceneBridge.weights[0],
       sceneBridge.weights[1],
@@ -73,19 +72,19 @@ export function WetStoneFloor({
 
   return (
     <group ref={floorGroupRef} position={[0, floorY, 0]}>
-      {/* Circular wet basalt disc + feathered organic alphaMap -> crisp natural reflection, zero square edges */}
+      {/* Circular wet basalt disc + organic feathered alphaMap (zero square boundaries) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
-        <circleGeometry args={[7.8, 96]} />
+        <circleGeometry args={[7.4, 96]} />
         <MeshReflectorMaterial
           resolution={reflectorResolution}
-          blur={isMobile ? [40, 14] : [56, 18]}
-          mixBlur={0.34}
-          mixStrength={isMobile ? 1.48 : 1.62}
-          mixContrast={1.06}
+          blur={isMobile ? [160, 60] : [220, 82]}
+          mixBlur={0.95}
+          mixStrength={isMobile ? 1.75 : 1.98}
+          mixContrast={1.08}
           mirror={0.94}
           depthScale={0}
-          color="#ccd2de"
-          metalness={0.28}
+          color="#c4cad6"
+          metalness={0.32}
           roughness={1.0}
           transparent
           depthWrite={false}
@@ -97,9 +96,9 @@ export function WetStoneFloor({
         />
       </mesh>
 
-      {/* Restrained optical contact water-glint directly under the lowest point of the orb */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0.04]}>
-        <circleGeometry args={[1.15, 48]} />
+      {/* Subtle breathing concentric rainwater caustic rings synced to optical mode */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0]}>
+        <circleGeometry args={[1.55, 64]} />
         <primitive object={causticMat} attach="material" />
       </mesh>
     </group>
