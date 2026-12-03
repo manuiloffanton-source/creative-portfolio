@@ -9,6 +9,7 @@ import {
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
+  OPTICAL_MODES,
   SITE_CONFIG,
   type NavItem,
   type OpticalModeId,
@@ -82,12 +83,33 @@ export function App() {
   const [canvasActive, setCanvasActive] = useState(true);
   const [sceneReady, setSceneReady] = useState(false);
 
-  const handleModeChange = useCallback((mode: OpticalModeId) => {
-    sceneBridge.mode = mode;
-    setOpticalMode(mode);
+  const triggerPulse = useCallback(() => {
+    sceneBridge.pulseEnergy = 1.0;
+    sceneBridge.pulsePhase = 0;
   }, []);
 
-  // Keyboard shortcuts 1 / 2 / 3 for instant live GLSL material morphing
+  const handleModeChange = useCallback(
+    (mode: OpticalModeId) => {
+      if (sceneBridge.mode !== mode) {
+        sceneBridge.mode = mode;
+        setOpticalMode(mode);
+      }
+      triggerPulse();
+    },
+    [triggerPulse],
+  );
+
+  const handleCycleMode = useCallback(
+    (dir: 1 | -1) => {
+      const idx = OPTICAL_MODES.findIndex((m) => m.id === sceneBridge.mode);
+      const nextIdx =
+        (idx + dir + OPTICAL_MODES.length) % OPTICAL_MODES.length;
+      handleModeChange(OPTICAL_MODES[nextIdx].id);
+    },
+    [handleModeChange],
+  );
+
+  // Keyboard shortcuts: 1 / 2 / 3 & ArrowLeft / ArrowRight morph between the 3 spheres
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (
@@ -102,10 +124,15 @@ export function App() {
       if (e.key === '1') handleModeChange('pearl');
       else if (e.key === '2') handleModeChange('chrome');
       else if (e.key === '3') handleModeChange('prism');
+      else if (e.key === 'ArrowRight' && sceneBridge.progress < 0.25) {
+        handleCycleMode(1);
+      } else if (e.key === 'ArrowLeft' && sceneBridge.progress < 0.25) {
+        handleCycleMode(-1);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [handleModeChange]);
+  }, [handleModeChange, handleCycleMode]);
 
   // Lightweight RAF FPS & frame-pacing stability sampler for factual QA
   useEffect(() => {
@@ -482,6 +509,8 @@ export function App() {
               ref={heroOverlayRef}
               opticalMode={opticalMode}
               onChangeMode={handleModeChange}
+              onCycleMode={handleCycleMode}
+              onTriggerPulse={triggerPulse}
               onScrollToWorks={() => scrollToTarget('projects')}
             />
           </div>

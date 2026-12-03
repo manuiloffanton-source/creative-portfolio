@@ -23,6 +23,7 @@ export interface OpticalModeOption {
   index: string;
   label: string;
   shortcut: string;
+  spec: string;
   caption: string;
 }
 
@@ -39,21 +40,24 @@ export const OPTICAL_MODES: OpticalModeOption[] = [
     index: '01',
     label: 'PEARL',
     shortcut: '1',
-    caption: 'Перламутровое стекло · тонкоплёночная интерференция',
+    spec: 'IOR 1.46 · SILK GLASS SPHERE',
+    caption: 'Перламутровое стекло с двойным преломлением',
   },
   {
     id: 'chrome',
     index: '02',
     label: 'CHROME',
     shortcut: '2',
-    caption: 'Жидкий хром · высококонтрастная монохромная оптика',
+    spec: 'MORPH · LIQUID MERCURY',
+    caption: 'Жидкий хром с объёмной 3D-пластикой',
   },
   {
     id: 'prism',
     index: '03',
     label: 'PRISM',
     shortcut: '3',
-    caption: 'Обсидиановая призма · спектральная дисперсия',
+    spec: '8-FLUTE · HELICAL CRYSTAL',
+    caption: 'Витой обсидиановый кристалл с дисперсией',
   },
 ];
 

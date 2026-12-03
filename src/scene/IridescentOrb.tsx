@@ -15,10 +15,12 @@ interface IridescentOrbProps {
 }
 
 /**
- * Edition II — Dual-Shell Optical Artifact:
- * 1. Sculpted refracted liquid-silk core with real-time PEARL / CHROME / PRISM morphing
- * 2. Concentric outer crystal meniscus shell delivering crisp chromatic rim & glass thickness
- * Intentionally sovereign & undisturbed by cursor hover.
+ * Three Distinct 3D Sculptural Spheres in One Unified Zero-Hitch Shader:
+ * - 01 PEARL: Smooth levitating silk-iridescent crystal sphere
+ * - 02 CHROME: Sculpted undulating molten liquid-mercury sphere
+ * - 03 PRISM: 12-flute helical cut obsidian-crystal sphere with RGB dispersion
+ *
+ * Deliberate drag-to-rotate inertia only (zero passive mouse-hover disturbance!).
  */
 export function IridescentOrb({
   isMobile,
@@ -27,6 +29,7 @@ export function IridescentOrb({
   const groupRef = useRef<THREE.Group>(null);
   const coreMeshRef = useRef<THREE.Mesh>(null);
   const smoothScroll = useRef(0);
+  const userRot = useRef({ x: 0, y: 0 });
 
   const segments = isMobile ? 64 : 96;
   const baseRadius = isMobile ? 0.96 : 1.07;
@@ -38,8 +41,8 @@ export function IridescentOrb({
   );
 
   const shellGeo = useMemo(
-    () => new THREE.SphereGeometry(baseRadius * 1.015, segments, segments),
-    [baseRadius, segments],
+    () => new THREE.SphereGeometry(baseRadius * 1.015, isMobile ? 48 : 80, isMobile ? 48 : 80),
+    [baseRadius, isMobile],
   );
 
   const coreMat = useMemo(
@@ -51,6 +54,8 @@ export function IridescentOrb({
           uTime: { value: 1.55 },
           uImmersion: { value: 0 },
           uModeWeights: { value: new THREE.Vector3(1, 0, 0) },
+          uPulseEnergy: { value: 0 },
+          uPulsePhase: { value: 0 },
         },
         transparent: false,
         depthWrite: true,
@@ -89,11 +94,11 @@ export function IridescentOrb({
     const elapsed = state.clock.elapsedTime;
 
     const damp = 1 - Math.exp(-5.5 * delta);
-    const modeDamp = 1 - Math.exp(-4.2 * delta);
+    const modeDamp = 1 - Math.exp(-4.6 * delta);
 
     smoothScroll.current += (sceneBridge.progress - smoothScroll.current) * damp;
 
-    // Smooth real-time morph between PEARL [1,0,0], CHROME [0,1,0], PRISM [0,0,1]
+    // Smooth real-time 3D geometry & optical morph between PEARL [1,0,0], CHROME [0,1,0], PRISM [0,0,1]
     const targetP = sceneBridge.mode === 'pearl' ? 1 : 0;
     const targetC = sceneBridge.mode === 'chrome' ? 1 : 0;
     const targetR = sceneBridge.mode === 'prism' ? 1 : 0;
@@ -101,6 +106,25 @@ export function IridescentOrb({
     sceneBridge.weights[0] += (targetP - sceneBridge.weights[0]) * modeDamp;
     sceneBridge.weights[1] += (targetC - sceneBridge.weights[1]) * modeDamp;
     sceneBridge.weights[2] += (targetR - sceneBridge.weights[2]) * modeDamp;
+
+    // Advance & decay optical pulse shockwave smoothly
+    if (sceneBridge.pulseEnergy > 0.002) {
+      sceneBridge.pulsePhase = Math.min(1.2, sceneBridge.pulsePhase + delta * 1.15);
+      sceneBridge.pulseEnergy *= Math.exp(-2.3 * delta);
+      if (sceneBridge.pulseEnergy < 0.003) {
+        sceneBridge.pulseEnergy = 0;
+      }
+    }
+
+    // Apply deliberate drag-to-rotate momentum (decays smoothly to 0 after release)
+    userRot.current.y += sceneBridge.dragVelX * delta * 5.2;
+    userRot.current.x = THREE.MathUtils.clamp(
+      userRot.current.x + sceneBridge.dragVelY * delta * 3.8,
+      -0.85,
+      0.85,
+    );
+    sceneBridge.dragVelX *= Math.exp(-4.2 * delta);
+    sceneBridge.dragVelY *= Math.exp(-4.2 * delta);
 
     const [wP, wC, wR] = sceneBridge.weights;
     const s = smoothScroll.current;
@@ -114,6 +138,8 @@ export function IridescentOrb({
 
     coreMat.uniforms.uImmersion.value = immersion;
     coreMat.uniforms.uModeWeights.value.set(wP, wC, wR);
+    coreMat.uniforms.uPulseEnergy.value = sceneBridge.pulseEnergy;
+    coreMat.uniforms.uPulsePhase.value = sceneBridge.pulsePhase;
 
     shellMat.uniforms.uImmersion.value = immersion;
     shellMat.uniforms.uModeWeights.value.set(wP, wC, wR);
@@ -123,12 +149,16 @@ export function IridescentOrb({
       groupRef.current.position.y = baseY + Math.sin(elapsed * 0.72) * hoverAmp;
 
       if (!reducedMotion) {
-        coreMeshRef.current.rotation.y = elapsed * 0.11 + s * 0.78;
-        coreMeshRef.current.rotation.x = Math.sin(elapsed * 0.17) * 0.055;
+        coreMeshRef.current.rotation.y =
+          elapsed * 0.12 + s * 0.78 + userRot.current.y;
+        coreMeshRef.current.rotation.x =
+          Math.sin(elapsed * 0.17) * 0.055 + userRot.current.x;
         coreMeshRef.current.rotation.z = Math.cos(elapsed * 0.14) * 0.03;
       }
 
-      groupRef.current.scale.setScalar(1.0 + immersion * 0.35);
+      // Subtle breathing scale kick on optical morph pulse
+      const pulseScale = 1.0 + sceneBridge.pulseEnergy * 0.025;
+      groupRef.current.scale.setScalar((1.0 + immersion * 0.35) * pulseScale);
     }
   });
 

@@ -20,7 +20,8 @@ export function WetStoneFloor({
   const floorGroupRef = useRef<THREE.Group>(null);
 
   const textureSize = isMobile || degraded ? 512 : 1024;
-  const reflectorResolution = degraded ? 512 : isMobile ? 1024 : 2048;
+  // Power-of-two 1024px reflector + 1024px smooth PBR stone normals = pixel-free reflection & locked 60 FPS
+  const reflectorResolution = degraded ? 512 : isMobile ? 768 : 1024;
   const floorY = -0.92;
 
   const textures = useMemo(() => createWetBasaltTextures(textureSize), [textureSize]);
@@ -34,6 +35,8 @@ export function WetStoneFloor({
           uTime: { value: 0 },
           uOpacity: { value: 0.72 },
           uModeWeights: { value: new THREE.Vector3(1, 0, 0) },
+          uPulseEnergy: { value: 0 },
+          uPulsePhase: { value: 0 },
         },
         transparent: true,
         depthWrite: false,
@@ -63,6 +66,8 @@ export function WetStoneFloor({
       sceneBridge.weights[1],
       sceneBridge.weights[2],
     );
+    causticMat.uniforms.uPulseEnergy.value = sceneBridge.pulseEnergy;
+    causticMat.uniforms.uPulsePhase.value = sceneBridge.pulsePhase;
 
     if (floorGroupRef.current) {
       floorGroupRef.current.position.y =

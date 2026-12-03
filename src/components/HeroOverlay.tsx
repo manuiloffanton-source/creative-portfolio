@@ -1,28 +1,98 @@
-import { forwardRef } from 'react';
-import { motion } from 'motion/react';
+import { forwardRef, useRef } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   OPTICAL_MODES,
   SITE_CONFIG,
   type OpticalModeId,
 } from '../config/site';
+import { sceneBridge } from '../scene/sceneState';
 import { Magnetic } from './Magnetic';
 
 interface HeroOverlayProps {
   opticalMode: OpticalModeId;
   onChangeMode: (mode: OpticalModeId) => void;
+  onCycleMode: (dir: 1 | -1) => void;
+  onTriggerPulse: () => void;
   onScrollToWorks: () => void;
 }
 
 export const HeroOverlay = forwardRef<HTMLDivElement, HeroOverlayProps>(
-  function HeroOverlay({ opticalMode, onChangeMode, onScrollToWorks }, ref) {
+  function HeroOverlay(
+    {
+      opticalMode,
+      onChangeMode,
+      onCycleMode,
+      onTriggerPulse,
+      onScrollToWorks,
+    },
+    ref,
+  ) {
     const activeMeta =
       OPTICAL_MODES.find((m) => m.id === opticalMode) ?? OPTICAL_MODES[0];
+
+    // Deliberate press-and-drag inspection only (zero passive mouse-hover movement!)
+    const dragRef = useRef({
+      down: false,
+      startX: 0,
+      startY: 0,
+      lastX: 0,
+      lastY: 0,
+      moved: false,
+    });
+
+    const handleOrbPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      dragRef.current = {
+        down: true,
+        startX: e.clientX,
+        startY: e.clientY,
+        lastX: e.clientX,
+        lastY: e.clientY,
+        moved: false,
+      };
+    };
+
+    const handleOrbPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!dragRef.current.down) return;
+      const dx = e.clientX - dragRef.current.lastX;
+      const dy = e.clientY - dragRef.current.lastY;
+      dragRef.current.lastX = e.clientX;
+      dragRef.current.lastY = e.clientY;
+
+      if (
+        Math.hypot(
+          e.clientX - dragRef.current.startX,
+          e.clientY - dragRef.current.startY,
+        ) > 6
+      ) {
+        dragRef.current.moved = true;
+      }
+
+      // Feed smooth weighted angular velocity to 3D sculpture
+      sceneBridge.dragVelX = Math.max(-2.4, Math.min(2.4, dx * 0.085));
+      sceneBridge.dragVelY = Math.max(-1.8, Math.min(1.8, dy * 0.065));
+    };
+
+    const handleOrbPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!dragRef.current.down) return;
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+      const wasClick = !dragRef.current.moved;
+      dragRef.current.down = false;
+
+      // Quick click/tap on the sculpture morphs to the next 3D sphere with optical pulse
+      if (wasClick) {
+        onCycleMode(1);
+      }
+    };
 
     return (
       <div ref={ref} className="hero-overlay">
         {/* Main asymmetric middle band */}
         <div className="hero-grid">
-          {/* Left editorial display lockup + live optical shader switcher */}
+          {/* Left editorial display lockup + 3-sphere sculpture deck */}
           <div className="hero-title-block" data-hero-left>
             <h1 className="hero-heading">
               <span className="hero-heading__mask">
@@ -42,11 +112,11 @@ export const HeroOverlay = forwardRef<HTMLDivElement, HeroOverlayProps>(
               aria-hidden="true"
             />
 
-            {/* Real-time GLSL Optical Material Switcher */}
+            {/* Interactive 3-Sculpture Switcher + Optical Pulse Control */}
             <div
               className="optical-switcher hero-reveal hero-reveal--3"
               role="group"
-              aria-label="Переключатель оптического материала сферы"
+              aria-label="Выбор трёхмерной сферы"
             >
               <div className="optical-switcher__row">
                 {OPTICAL_MODES.map((opt) => {
@@ -75,21 +145,90 @@ export const HeroOverlay = forwardRef<HTMLDivElement, HeroOverlayProps>(
                     </button>
                   );
                 })}
+
+                <div className="optical-switcher__controls">
+                  <button
+                    type="button"
+                    className="optical-icon-btn"
+                    aria-label="Предыдущая сфера"
+                    title="Предыдущая сфера (←)"
+                    onClick={() => onCycleMode(-1)}
+                  >
+                    ←
+                  </button>
+                  <button
+                    type="button"
+                    className="optical-icon-btn"
+                    aria-label="Следующая сфера"
+                    title="Следующая сфера (→)"
+                    onClick={() => onCycleMode(1)}
+                  >
+                    →
+                  </button>
+                  <button
+                    type="button"
+                    className="optical-pulse-btn"
+                    aria-label="Запустить оптический импульс"
+                    data-cursor-label="PULSE"
+                    onClick={onTriggerPulse}
+                  >
+                    <span className="optical-pulse-btn__dot" aria-hidden="true" />
+                    <span>PULSE</span>
+                  </button>
+                </div>
               </div>
-              <p className="optical-switcher__caption">{activeMeta.caption}</p>
+
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeMeta.id}
+                  className="optical-switcher__meta"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <span className="optical-switcher__spec">
+                    {activeMeta.spec}
+                  </span>
+                  <p className="optical-switcher__caption">
+                    {activeMeta.caption}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
 
-          {/* Center open frame showcasing the sovereign 3-layer optical orb */}
-          <div className="hero-orb-spacer" aria-hidden="true" />
+          {/* Center deliberate drag-to-rotate / click-to-morph interactive zone */}
+          <div className="hero-orb-spacer">
+            <div
+              className="orb-interact-pad"
+              role="button"
+              tabIndex={0}
+              aria-label="Перетащите, чтобы вращать сферу, или нажмите для смены формы"
+              data-cursor-label="DRAG"
+              onPointerDown={handleOrbPointerDown}
+              onPointerMove={handleOrbPointerMove}
+              onPointerUp={handleOrbPointerUp}
+              onPointerCancel={handleOrbPointerUp}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onCycleMode(1);
+                }
+              }}
+            />
+          </div>
 
-          {/* Right concise Russian editorial statement */}
+          {/* Right concise Russian editorial statement + whisper interaction cue */}
           <div
             className="hero-statement hero-reveal hero-reveal--3"
             data-hero-right
           >
             <span className="hero-statement__rule" aria-hidden="true" />
             <p className="hero-statement__text">{SITE_CONFIG.hero.statement}</p>
+            <span className="hero-statement__hint">
+              DRAG ORB · CLICK TO MORPH · 1–3
+            </span>
           </div>
         </div>
 

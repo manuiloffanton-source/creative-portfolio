@@ -793,18 +793,19 @@
   background-color: var(--rule-medium);
 }
 
-/* Interactive Real-Time Optical Material Switcher */
+/* Interactive 3-Sculpture Switcher + Pulse Control */
 .optical-switcher {
   margin-top: clamp(16px, 2.2vh, 24px);
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
 }
 
 .optical-switcher__row {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   border-bottom: 1px solid var(--rule-subtle);
   padding-bottom: 8px;
   width: fit-content;
@@ -843,6 +844,77 @@
   background-color: var(--color-white);
 }
 
+.optical-switcher__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 10px;
+  border-left: 1px solid var(--rule-subtle);
+}
+
+.optical-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-muted);
+  border: 1px solid var(--rule-subtle);
+  transition:
+    color 0.2s var(--ease-editorial),
+    border-color 0.2s var(--ease-editorial);
+}
+
+.optical-icon-btn:hover {
+  color: var(--color-white);
+  border-color: var(--rule-strong);
+}
+
+.optical-pulse-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--color-silver);
+  border: 1px solid var(--rule-subtle);
+  transition:
+    color 0.2s var(--ease-editorial),
+    border-color 0.2s var(--ease-editorial),
+    background-color 0.2s var(--ease-editorial);
+}
+
+.optical-pulse-btn:hover {
+  color: var(--color-white);
+  border-color: var(--rule-strong);
+  background-color: rgba(245, 245, 245, 0.05);
+}
+
+.optical-pulse-btn__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--color-white);
+}
+
+.optical-switcher__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.optical-switcher__spec {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--color-silver);
+}
+
 .optical-switcher__caption {
   font-family: var(--font-mono);
   font-size: 10px;
@@ -851,7 +923,36 @@
 }
 
 .hero-orb-spacer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-height: 1px;
+  height: 100%;
+}
+
+/* Deliberate drag-to-rotate / click-to-morph hit pad centered over the orb */
+.orb-interact-pad {
+  width: min(44vmin, 420px);
+  height: min(44vmin, 420px);
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y;
+  transform: translateY(-6%);
+}
+
+.orb-interact-pad:active {
+  cursor: grabbing;
+}
+
+.hero-statement__hint {
+  display: block;
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--color-muted);
 }
 
 .hero-statement {
@@ -1821,8 +1922,21 @@
     margin-bottom: -7px;
   }
 
-  .optical-switcher__caption {
+  .optical-switcher__caption,
+  .optical-switcher__spec,
+  .optical-icon-btn,
+  .hero-statement__hint {
     display: none;
+  }
+
+  .optical-switcher__controls {
+    padding-left: 8px;
+  }
+
+  .orb-interact-pad {
+    width: min(64vw, 250px);
+    height: min(64vw, 250px);
+    transform: translateY(-2%);
   }
 
   .hero-orb-spacer {
