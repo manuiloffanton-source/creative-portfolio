@@ -19,8 +19,8 @@ export function WetStoneFloor({
 }: WetStoneFloorProps) {
   const floorGroupRef = useRef<THREE.Group>(null);
 
-  const textureSize = isMobile || degraded ? 384 : 512;
-  const reflectorResolution = degraded ? 256 : isMobile ? 512 : 768;
+  const textureSize = isMobile || degraded ? 512 : 1024;
+  const reflectorResolution = degraded ? 512 : isMobile ? 1024 : 2048;
   const floorY = -0.92;
 
   const textures = useMemo(() => createWetBasaltTextures(textureSize), [textureSize]);

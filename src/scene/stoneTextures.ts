@@ -89,8 +89,8 @@ export function createWetBasaltTextures(size = 512): StoneTextureSet {
 
       const ripple =
         0.5 +
-        0.055 * Math.sin(v * 98.0 + macroPlate * 8.5 + dx * 3.5) +
-        0.025 * Math.cos(u * 56.0 - v * 68.0 + microGrain * 3.5);
+        0.024 * Math.sin(v * 84.0 + macroPlate * 7.5 + dx * 3.0) +
+        0.011 * Math.cos(u * 44.0 - v * 58.0 + microGrain * 2.4);
 
       const basaltHeight =
         macroPlate * 0.44 +
@@ -151,7 +151,7 @@ export function createWetBasaltTextures(size = 512): StoneTextureSet {
       const hD = heightField[yPrev * size + x];
       const hU = heightField[yNext * size + x];
 
-      const localStrength = normalStrength * (1.0 - wet * 0.48) * alpha;
+      const localStrength = normalStrength * (1.0 - wet * 0.68) * alpha;
       const nx = (hL - hR) * localStrength;
       const ny = (hD - hU) * localStrength;
       const nz = 1.0;
@@ -194,7 +194,7 @@ export function createWetBasaltTextures(size = 512): StoneTextureSet {
   for (const tex of [colorMap, normalMap, roughnessMap, alphaMap]) {
     tex.wrapS = THREE.ClampToEdgeWrapping;
     tex.wrapT = THREE.ClampToEdgeWrapping;
-    tex.anisotropy = 4;
+    tex.anisotropy = 8;
     tex.needsUpdate = true;
   }
 
